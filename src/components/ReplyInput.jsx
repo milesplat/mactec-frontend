@@ -1,0 +1,109 @@
+import { useState } from "react";
+import toast from "react-hot-toast";
+import useAuthStore from "../store/useAuthStore";
+import api from "../lib/axios";
+
+function ReplyInput({
+  postId,
+  parentCommentId,
+  onReplyCreated,
+}) {
+
+  const user = useAuthStore(
+    (state) => state.user
+  );
+
+  const [text, setText] = useState("");
+  const [isSubmitting, setIsSubmitting] =
+    useState(false);
+
+  const handleReply = async () => {
+
+    if (!text.trim()) return;
+
+    try {
+
+      setIsSubmitting(true);
+
+      toast.loading("Posting reply...", {
+        id: "reply-toast",
+      });
+
+      const res = await api.post(
+        `/comments/${postId}`,
+        {
+          text,
+          parentComment: parentCommentId,
+        },
+        {
+          withCredentials: true,
+        }
+      );
+
+      toast.success("Reply posted", {
+        id: "reply-toast",
+      });
+
+      setText("");
+
+      onReplyCreated(res.data.comment);
+
+    } catch (error) {
+
+      console.log(error);
+
+      toast.error("Failed to post reply", {
+        id: "reply-toast",
+      });
+
+    } finally {
+
+      setIsSubmitting(false);
+
+    }
+
+  };
+
+  return (
+
+    <div className="flex gap-2 mt-3 ml-12">
+
+      <img
+        src={user?.profilePicture}
+        alt=""
+        className="h-8 w-8 rounded-full object-cover"
+      />
+
+      <div className="flex-1">
+
+        <input
+          value={text}
+          onChange={(e) =>
+            setText(e.target.value)
+          }
+          placeholder="Write a reply..."
+          className="w-full border rounded p-2"
+        />
+
+        {text && (
+          <div className="flex justify-end mt-2">
+
+            <button
+              disabled={isSubmitting}
+              onClick={handleReply}
+              className="font-medium"
+            >
+              Reply
+            </button>
+
+          </div>
+        )}
+
+      </div>
+
+    </div>
+
+  );
+}
+
+export default ReplyInput;
