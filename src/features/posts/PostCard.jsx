@@ -7,11 +7,17 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import api from "../../lib/axios";
 import PostMenu from "../../components/PostMenu";
+import Avatar from "../../components/Avatar";
+import MediaViewer from "../../components/MediaViewer/MediaViewer";
 
 function PostCard({ post }) {
 const navigate = useNavigate();
 const user = useAuthStore((state) => state.user);
 const mediaCount = post.media?.length || 0;
+
+const locationLabel = post.location?.stateCode
+  ? `${post.location.stateCode} • ${post.location.countryCode}`
+  : post.location?.countryCode || "";
 
 const isOwner = user && String(post.user?._id) === String(user._id || user.id);
 
@@ -20,6 +26,10 @@ const [liked, setLiked] = useState( post.likes?.includes(user?._id));
 const [likeCount, setLikeCount] = useState( post.likes?.length || 0);
 
 const [saved, setSaved] = useState( user?.savedPosts?.includes(post._id));
+
+const [mediaViewerOpen, setMediaViewerOpen] = useState(false);
+
+const [selectedMediaIndex, setSelectedMediaIndex] = useState(0);
 
 const handleLike = async () => {
 
@@ -116,10 +126,18 @@ const handleSave = async () => {
 
   }
 
-};
+ };
+
+ const openMediaViewer = (index) => {
+
+  setSelectedMediaIndex(index);
+
+  setMediaViewerOpen(true);
+
+ };
   
   return (
-    <Card className="-mx-4">
+    <Card className="-mx-4 border-b">
 
       {/* Header */}
       <div className="flex items-center">
@@ -129,11 +147,14 @@ const handleSave = async () => {
           onClick={() => navigate(`/profile/${post.user?._id}`)}
           className="flex ml-4 items-center gap-3 cursor-pointer"
         >
-          <img
-            src={post.user?.profilePicture}
-            alt=""
-            className="h-12 w-12 rounded-full object-cover"
-          />
+           <Avatar
+              src={post.user?.profilePicture}
+              alt={post.user?.name}
+              className="h-10 w-10 flex-shrink-0"
+              onClick={() =>
+                  navigate(`/profile/${post.user?._id}`)
+               }
+            />
 
           <div>
             <h3 className="font-semibold text-base">
@@ -164,7 +185,7 @@ const handleSave = async () => {
             onClick={() => navigate(`/post/${post._id}`)}
             className="text-xs text-gray-500 flex items-center gap-1 cursor-pointer"
           >
-            📍 {post.location}
+            📍 {locationLabel}
           </div>
 
           {/* Menu */}
@@ -203,13 +224,21 @@ const handleSave = async () => {
               <img
                 src={post.media[0].url}
                 alt=""
-                className="w-full object-cover"
+                 onClick={(e) => {
+                    e.stopPropagation();
+                    openMediaViewer(0);
+                  }}
+                className="w-full object-cover cursor-pointer"
               />
             ) : (
               <video
                 src={post.media[0].url}
                 controls
-                className="w-full"
+                 onClick={(e)=>{
+                    e.stopPropagation();
+                    openMediaViewer(0);
+                  }}
+                className="w-full cursor-pointer"
               />
             )}
           </div>
@@ -226,12 +255,20 @@ const handleSave = async () => {
         {media.type === "image" ? (
           <img
             src={media.url}
+            onClick={(e)=>{
+              e.stopPropagation();
+              openMediaViewer(index);
+              }}
             className="w-full h-full object-cover"
           />
         ) : (
           <video
             src={media.url}
             controls
+            onClick={(e)=>{
+              e.stopPropagation();
+              openMediaViewer(index);
+              }}
             className="w-full h-full object-cover"
           />
         )}
@@ -252,12 +289,20 @@ const handleSave = async () => {
       {post.media[0].type === "image" ? (
         <img
           src={post.media[0].url}
+           onClick={(e)=>{
+            e.stopPropagation();
+            openMediaViewer(0);
+            }}
           className="w-full h-full object-cover"
         />
       ) : (
         <video
           src={post.media[0].url}
           controls
+          onClick={(e)=>{
+            e.stopPropagation();
+            openMediaViewer(0);
+            }}
           className="w-full h-full object-cover"
         />
       )}
@@ -274,12 +319,20 @@ const handleSave = async () => {
           {post.media[i].type === "image" ? (
             <img
               src={post.media[i].url}
+              onClick={(e)=>{
+                e.stopPropagation();
+                openMediaViewer(i);
+                }}
               className="w-full h-full object-cover"
             />
           ) : (
             <video
               src={post.media[i].url}
               controls
+              onClick={(e)=>{
+                e.stopPropagation();
+                openMediaViewer(i);
+                }}
               className="w-full h-full object-cover"
             />
           )}
@@ -304,12 +357,20 @@ const handleSave = async () => {
         {media.type === "image" ? (
           <img
             src={media.url}
+            onClick={(e)=>{
+              e.stopPropagation();
+              openMediaViewer(index);
+              }}
             className="w-full h-full object-cover"
           />
         ) : (
           <video
             src={media.url}
             controls
+            onClick={(e)=>{
+              e.stopPropagation();
+              openMediaViewer(index);
+              }}
             className="w-full h-full object-cover"
           />
         )}
@@ -369,6 +430,18 @@ const handleSave = async () => {
         </div>
 
         </div>
+
+        <MediaViewer
+
+          isOpen={mediaViewerOpen}
+
+          onClose={() => setMediaViewerOpen(false)}
+
+          media={post.media}
+
+          startIndex={selectedMediaIndex}
+
+        />
     </Card> 
   );
 }

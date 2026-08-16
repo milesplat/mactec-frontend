@@ -2,8 +2,10 @@ import { Heart, Reply, Trash2 } from "lucide-react";
 import useAuthStore from "../store/useAuthStore";
 import { formatDistanceToNow } from "date-fns";
 import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 
 import ReplyInput from "./ReplyInput";
+import Avatar from "./Avatar";
 import { useEffect, useState } from "react";
 import api from "../lib/axios";
 
@@ -13,6 +15,7 @@ function CommentCard({ comment, onDelete,  postId, }) {
   const [showReplies, setShowReplies] = useState(false);
   const [visibleReplies, setVisibleReplies] = useState(5);
   const [replies, setReplies] = useState([]);
+  const navigate = useNavigate();
 
   const user = useAuthStore((state) => state.user);
 
@@ -129,10 +132,13 @@ function CommentCard({ comment, onDelete,  postId, }) {
       <div className="flex gap-3">
 
         {/* Profile Picture */}
-        <img
+        <Avatar
           src={comment.user?.profilePicture}
-          alt=""
-          className="h-10 w-10 rounded-full object-cover shrink-0"
+          alt={comment.user?.name}
+          className="h-10 w-10 flex-shrink-0"
+          onClick={() =>
+               navigate(`/profile/${comment.user?._id}`)
+           }
         />
 
         <div className="flex-1">

@@ -3,9 +3,12 @@ import useAuthStore from '../store/useAuthStore';
 import toast from "react-hot-toast";
 import { SendHorizontal } from "lucide-react";
 import api from '../lib/axios';
+import { useNavigate } from "react-router-dom";
+import Avatar from './Avatar';
 
 function CommentInput({ postId, onCommentCreated }) {
     const user = useAuthStore((state)  => state.user);
+    const navigate = useNavigate();
 
     const [text, setText] = useState("");
     const [isFocused, setIsFocused] = useState(false);
@@ -47,8 +50,11 @@ function CommentInput({ postId, onCommentCreated }) {
   return (
     <div className='p-3 flex gap-3 items-center'>
         {/* profile picture */}
-        <img src={user?.profilePicture} alt=""
-         className='size-10 rounded-full object-cover'
+        <Avatar
+          src={user?.profilePicture}
+          alt={user?.name}
+          className="size-10"
+          onClick={() => navigate("/profile")}
         />
 
         <div className="flex-1 min-w-0">

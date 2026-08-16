@@ -1,10 +1,12 @@
 import { MoreVertical } from 'lucide-react';
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom';
+import ReportModal from "./ReportModal";
 
 function PostMenu({ isOwner, onDelete, postId, post }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
 
   return (
     <div
@@ -50,6 +52,10 @@ function PostMenu({ isOwner, onDelete, postId, post }) {
                     </>
                 ) : (
                     <button
+                     onClick={() => {
+                            setOpen(false);
+                            setReportModalOpen(true);
+                        }}
                      className='w-full text-left px-4 py-3 hover:bg-gray-100
                      dark:hover:bg-gray-900'
                     >
@@ -58,6 +64,12 @@ function PostMenu({ isOwner, onDelete, postId, post }) {
                 )}
             </div>
         )}
+
+        <ReportModal
+            isOpen={reportModalOpen}
+            onClose={() => setReportModalOpen(false)}
+            targetPost={postId}
+        />
     </div>
   )
 }

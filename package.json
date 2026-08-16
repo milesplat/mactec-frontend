@@ -13,11 +13,13 @@
     "@tailwindcss/vite": "^4.3.0",
     "axios": "^1.17.0",
     "date-fns": "^4.4.0",
+    "framer-motion": "^12.42.2",
     "lucide-react": "^1.17.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-hot-toast": "^2.6.0",
     "react-router-dom": "^7.16.0",
+    "swiper": "^14.0.6",
     "tailwindcss": "^4.3.0",
     "zustand": "^5.0.14"
   },

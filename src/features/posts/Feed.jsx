@@ -4,8 +4,18 @@ import PostComposer from "./PostComposer";
 import PostCard from "./PostCard";
 import api from "../../lib/axios";
 import Card from "../../components/ui/Card";
+import CreatePostModal from "./CreatePostModal";
+import usePostComposerStore from "../../store/usePostComposerStore";
 
 function Feed() {
+  const openComposer = usePostComposerStore(
+      (state) => state.openComposer
+    );
+
+  const openWithMedia = usePostComposerStore(
+      (state) => state.openWithMedia
+    );
+
   const [posts, setPosts] = useState([]);
 
   useEffect(() => {
@@ -32,13 +42,27 @@ function Feed() {
       fetchPosts();
 
   }, []);
+
+  const handlePostCreated = (newPost) => {
+    setPosts((currentPosts) => [
+      newPost,
+      ...currentPosts,
+    ]);
+  };
   return (
     <Card className="space-y-1 px-0">
 
       {/* Desktop Composer */}
       <div className="hidden md:block">
-        <PostComposer />
+        <PostComposer
+          onOpenComposer={openComposer}
+          onFilesSelected={openWithMedia}
+      />
       </div>
+
+      <CreatePostModal
+        onPostCreated={handlePostCreated}
+      />
 
       {/* Feed Posts */}
        {posts.map((post) => (

@@ -2,6 +2,8 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import useAuthStore from "../store/useAuthStore";
 import api from "../lib/axios";
+import Avatar from "./Avatar";
+import { useNavigate } from "react-router-dom";
 
 function ReplyInput({
   postId,
@@ -12,6 +14,7 @@ function ReplyInput({
   const user = useAuthStore(
     (state) => state.user
   );
+  const navigate = useNavigate();
 
   const [text, setText] = useState("");
   const [isSubmitting, setIsSubmitting] =
@@ -68,11 +71,12 @@ function ReplyInput({
 
     <div className="flex gap-2 mt-3 ml-12">
 
-      <img
-        src={user?.profilePicture}
-        alt=""
-        className="h-8 w-8 rounded-full object-cover"
-      />
+      <Avatar
+              src={user.user?.profilePicture}
+              alt={user.user?.name}
+              className="h-10 w-10 flex-shrink-0"
+               onClick={() => navigate("/profile")}
+            />
 
       <div className="flex-1">
 

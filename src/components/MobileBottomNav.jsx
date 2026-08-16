@@ -7,8 +7,12 @@ import {
 } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
+import usePostComposerStore from "../store/usePostComposerStore";
 
 function MobileBottomNav() {
+  const openComposer = usePostComposerStore(
+    (state) => state.openComposer
+  );
   const navClass = ({ isActive }) =>
     `flex flex-col items-center justify-center ${
       isActive
@@ -35,6 +39,7 @@ function MobileBottomNav() {
       </NavLink>
 
       <button
+        onClick={openComposer}
         className="text-red-600"
       >
         <PlusCircle size={28} />
