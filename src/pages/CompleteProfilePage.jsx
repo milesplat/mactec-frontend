@@ -1,102 +1,137 @@
-import { useState } from "react"
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useAuthStore from "../store/useAuthStore";
 import toast from "react-hot-toast";
 import api from "../lib/axios";
+import LocationPickerModal from "../components/LocationPickerModal";
 
 export default function CompleteProfilePage() {
-    const [gender, setGender] = useState("");
-    const [dateOfBirth, setDateOfBirth] = useState("");
-    const [location, setLocation] = useState("");
-    const [loading, setLoading] = useState(false);
-    const navigate = useNavigate();
-    const user = useAuthStore((state) => state.user);
-    const setUser = useAuthStore((state) => state.setUser);
-    
-    const handleSubmit = async () => {
+  const [gender, setGender] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
+  const [location, setLocation] = useState(null);
+  const [showLocationPicker, setShowLocationPicker] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-        if (!gender || !dateOfBirth || !location) {
-            toast.error( "All fields are required" );
-            return;
-        }
+  const navigate = useNavigate();
 
-        try {
-            setLoading(true);
-            const res = await api.put("/auth/complete-profile",
-            {
-                gender,
-                dateOfBirth,
-                location,
-            }
-            );
+  const user = useAuthStore((state) => state.user);
+  const setUser = useAuthStore((state) => state.setUser);
 
-            setUser(res.data.user);
+  const handleSubmit = async () => {
+    if (!gender || !dateOfBirth || !location) {
+      toast.error("All fields are required");
+      return;
+    }
 
-            toast.success( "Profile completed" );
+    if (!location.countryCode) {
+      toast.error("Please select a country");
+      return;
+    }
 
-            navigate("/");
+    try {
+      setLoading(true);
 
-        } catch (error) {
-            console.log(error);
-            toast.error(
-            error?.response?.data?.message ||
-            "Failed to complete profile"
-            );
+      const res = await api.put("/auth/complete-profile", {
+        gender,
+        dateOfBirth,
+        location: {
+          name: location.name,
+          countryCode: location.countryCode,
+          stateCode: location.stateCode || null,
+        },
+      });
 
-        } finally {
-            setLoading(false);
-        }
+      setUser(res.data.user);
 
-        };
+      toast.success("Profile completed");
+
+      navigate("/");
+    } catch (error) {
+      console.log(error);
+
+      toast.error(
+        error?.response?.data?.message ||
+          "Failed to complete profile"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-        <div className="bg-white w-full max-w-md md:max-w-2xl rounded-xl shadow p-6">
-            <h1 className="text-2xl font-medium text-center mb-8">
-                Complete Your Profile
-            </h1>
+    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
+      <div className="w-full max-w-md rounded-xl bg-white p-6 shadow md:max-w-2xl">
+        <h1 className="mb-8 text-center text-2xl font-medium">
+          Complete Your Profile
+        </h1>
 
-            {/* Gender */}
-            <select
-             value={gender}
-             onChange={(e) => setGender(e.target.value)}
-             className="w-full border-2 border-gray-300 rounded-xl p-4 mb-5 outline-none"
+        {/* Gender */}
+        <select
+          value={gender}
+          onChange={(e) => setGender(e.target.value)}
+          className="mb-5 w-full rounded-xl border-2 border-gray-300 p-4 outline-none"
+        >
+          <option value="">Select Gender</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+
+        {/* Date of birth */}
+        <input
+          type="date"
+          value={dateOfBirth}
+          onChange={(e) => setDateOfBirth(e.target.value)}
+          className="mb-5 w-full rounded-xl border-2 border-gray-300 p-4 outline-none"
+        />
+
+        {/* Location */}
+        <button
+          type="button"
+          onClick={() => setShowLocationPicker(true)}
+          className="mb-8 flex w-full items-center justify-between rounded-xl border-2 border-gray-300 p-4 text-left outline-none"
+        >
+          <div className="flex items-center gap-2">
+            <span>📍</span>
+
+            <span
+              className={
+                location
+                  ? "text-gray-900"
+                  : "text-gray-400"
+              }
             >
-                <option value="">Select Gender</option>
-                <option value="male">Male</option>
-                <option value="female">Female</option>
-            </select>
+              {location
+                ? location.name
+                : "Select your location"}
+            </span>
+          </div>
 
-            {/* Date of birth */}
-             <input 
-              type="date"
-              value={dateOfBirth}
-              onChange={(e) => setDateOfBirth(e.target.value)}
-              className="w-full border-2 border-gray-300 rounded-xl p-4 mb-5 outline-none"
-              />
+          <span className="text-gray-400">⌄</span>
+        </button>
 
-              {/* Location */}
-              <input 
-               type="text"
-               placeholder="Location"
-               value={location}
-               onChange={(e) => setLocation(e.target.value)}
-               className="w-full border-2 border-gray-300 rounded-xl p-4 mb-8 outline-none"
-               />
+        {/* Complete Profile */}
+        <button
+          onClick={handleSubmit}
+          disabled={loading}
+          className="flex w-full items-center justify-center rounded-3xl bg-red-600 p-4 font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? (
+            <div className="size-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+          ) : (
+            "Complete Profile"
+          )}
+        </button>
+      </div>
 
-              <button
-                onClick={handleSubmit}
-                disabled={loading}
-                className="w-full bg-red-600 text-white rounded-3xl p-4 font-bold flex 
-                items-center justify-center"
-                >
-                {loading ? (
-                 <div className="size-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                ) : (
-                    "Complete Profile"
-                )}
-                </button>
-        </div>
+      {/* Existing location system */}
+      <LocationPickerModal
+        open={showLocationPicker}
+        onClose={() => setShowLocationPicker(false)}
+        onSelect={(selectedLocation) => {
+          setLocation(selectedLocation);
+          setShowLocationPicker(false);
+        }}
+      />
     </div>
-  )
+  );
 }

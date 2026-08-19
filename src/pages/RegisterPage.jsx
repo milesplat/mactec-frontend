@@ -45,7 +45,7 @@ function Register() {
 
       toast.success("Account created successfully");
 
-      navigate("/");
+      navigate("/complete-profile");
     } catch (error) {
       toast.error(
         error?.response?.data?.message || "Registration failed"

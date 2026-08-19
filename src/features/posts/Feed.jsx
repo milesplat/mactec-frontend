@@ -17,6 +17,7 @@ function Feed() {
     );
 
   const [posts, setPosts] = useState([]);
+  const [isFeedMuted, setIsFeedMuted] = useState(true);
 
   useEffect(() => {
 
@@ -66,7 +67,9 @@ function Feed() {
 
       {/* Feed Posts */}
        {posts.map((post) => (
-           <PostCard key={post._id} post={post} />
+           <PostCard key={post._id} post={post}  
+           isFeedMuted={isFeedMuted}
+           setIsFeedMuted={setIsFeedMuted} />
         ))}
     </Card>
   );
