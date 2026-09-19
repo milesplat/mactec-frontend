@@ -73,7 +73,7 @@ function ReplyInput({
 
       <Avatar
               src={user.user?.profilePicture}
-              alt={user.user?.name}
+              alt={`${user?.firstName || ''} ${user?.lastName || ''}`.trim()}
               className="h-10 w-10 flex-shrink-0"
                onClick={() => navigate("/profile")}
             />

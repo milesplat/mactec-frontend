@@ -1,5 +1,5 @@
 import Card from '../../components/ui/Card';
-import { Bookmark, Heart, MessageCircle, Volume2, VolumeX } from 'lucide-react';
+import { Bookmark, Heart, MessageCircle, Volume2, VolumeX, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
 import useAuthStore from '../../store/useAuthStore';
@@ -10,7 +10,7 @@ import PostMenu from '../../components/PostMenu';
 import Avatar from '../../components/Avatar';
 import MediaViewer from '../../components/MediaViewer/MediaViewer';
 
-function PostCard({ post, isFeedMuted, setIsFeedMuted }) {
+function PostCard({ post, isFeedMuted, setIsFeedMuted, onPostDeleted }) {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const mediaCount = post.media?.length || 0;
@@ -29,6 +29,9 @@ function PostCard({ post, isFeedMuted, setIsFeedMuted }) {
 
   const [selectedMediaIndex, setSelectedMediaIndex] = useState(0);
 
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  
+  const [isDeleting, setIsDeleting] = useState(false);
  
 
   const feedVideoRefs = useRef([]);
@@ -106,27 +109,36 @@ function PostCard({ post, isFeedMuted, setIsFeedMuted }) {
   };
 
   const handleDelete = async () => {
-    if (!user) {
-      toast.error('Please Login');
-      navigate('/login');
-      return;
-    }
+      if (!user) {
+        toast.error('Please Login');
+        navigate('/login');
+        return;
+      }
 
-    const confirmDelete = window.confirm('Are you sure you want to delete this post?');
+      setShowDeleteConfirm(true);
+    };
 
-    if (!confirmDelete) return;
+    const confirmDelete = async () => {
+      try {
+        setIsDeleting(true);
 
-    try {
-      await api.delete(`/posts/${post._id}`);
+        await api.delete(`/posts/${post._id}`);
 
-      toast.success('Post deleted');
+        setShowDeleteConfirm(false);
 
-      // optional remove from UI instantly
-      window.location.reload();
-    } catch (error) {
-      toast.error(error?.response?.data?.message || 'Failed to delete post');
-    }
-  };
+        if (onPostDeleted) {
+          onPostDeleted(post._id);
+        }
+
+        toast.success('Post deleted');
+      } catch (error) {
+        toast.error(
+          error?.response?.data?.message || 'Failed to delete post'
+        );
+      } finally {
+        setIsDeleting(false);
+      }
+    };
 
   const handleSave = async () => {
     if (!user) {
@@ -171,13 +183,17 @@ const toggleVideoMute = () => {
         >
           <Avatar
             src={post.user?.profilePicture}
-            alt={post.user?.name}
+            alt={`${post.user?.firstName || ''} ${post.user?.lastName || ''}`.trim()}
             className="h-10 w-10 flex-shrink-0"
             onClick={() => navigate(`/profile/${post.user?._id}`)}
           />
 
           <div>
-            <h3 className="text-base font-semibold">{post.user?.name}</h3>
+            <h3 className="text-base font-semibold">
+              {post.user?.firstName}{" "}
+              {post.user?.otherName ? `${post.user.otherName} ` : ""}
+              {post.user?.lastName}
+            </h3>
 
             <p className="text-sm text-gray-500">
               {formatDistanceToNow(new Date(post.createdAt), {
@@ -476,6 +492,61 @@ const toggleVideoMute = () => {
         media={post.media}
         startIndex={selectedMediaIndex}
       />
+
+      {showDeleteConfirm && (
+  <div
+    className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm"
+    onClick={() => {
+      if (!isDeleting) {
+        setShowDeleteConfirm(false);
+      }
+    }}
+  >
+    <div
+      onClick={(e) => e.stopPropagation()}
+      className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl dark:bg-neutral-900"
+    >
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-lg font-semibold">
+          Delete post?
+        </h2>
+
+        <button
+          type="button"
+          onClick={() => setShowDeleteConfirm(false)}
+          disabled={isDeleting}
+          className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-neutral-800"
+        >
+          <X size={20} />
+        </button>
+      </div>
+
+      <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
+        Are you sure you want to delete this post? This action cannot be undone.
+      </p>
+
+      <div className="flex gap-3">
+        <button
+          type="button"
+          onClick={() => setShowDeleteConfirm(false)}
+          disabled={isDeleting}
+          className="flex-1 rounded-xl border border-gray-300 px-4 py-3 font-medium hover:bg-gray-100 disabled:opacity-50 dark:border-gray-700 dark:hover:bg-neutral-800"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          onClick={confirmDelete}
+          disabled={isDeleting}
+          className="flex-1 rounded-xl bg-red-600 px-4 py-3 font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isDeleting ? 'Deleting...' : 'Delete'}
+        </button>
+      </div>
+    </div>
+  </div>
+      )}
     </Card>
   );
 }

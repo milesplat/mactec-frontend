@@ -134,7 +134,7 @@ function CommentCard({ comment, onDelete,  postId, }) {
         {/* Profile Picture */}
         <Avatar
           src={comment.user?.profilePicture}
-          alt={comment.user?.name}
+          alt={`${comment.user?.firstName || ''} ${comment.user?.lastName || ''}`.trim()}
           className="h-10 w-10 flex-shrink-0"
           onClick={() =>
                navigate(`/profile/${comment.user?._id}`)
@@ -147,7 +147,9 @@ function CommentCard({ comment, onDelete,  postId, }) {
           <div className="flex items-center gap-2">
 
             <span className="font-semibold">
-              {comment.user?.name}
+              {comment.user?.firstName}{" "}
+              {comment.user?.otherName ? `${comment.user.otherName} ` : ""}
+              {comment.user?.lastName}
             </span>
 
             <span className="text-xs text-gray-500">

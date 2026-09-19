@@ -1,59 +1,43 @@
-import MobileHeader from "../components/MobileHeader";
-import MobileBottomNav from "../components/MobileBottomNav";
-import DesktopSidebar from "../components/DesktopSidebar";
-import RightSidebar from "../components/RightSidebar";
-import { useLocation } from "react-router-dom";
+import MobileHeader from '../components/MobileHeader';
+import MobileBottomNav from '../components/MobileBottomNav';
+import DesktopSidebar from '../components/DesktopSidebar';
+import RightSidebar from '../components/RightSidebar';
+import { useLocation } from 'react-router-dom';
 
 function MainLayout({ children }) {
   const location = useLocation();
 
-  const hideMobileNav = [
-    "/post/",
-    "/edit-post/",
-    "/create-post",
-    "/settings"
-  ];
+  const hideMobileNav = ['/post/', '/edit-post/', '/create-post', '/settings', '/search'];
 
-  const shouldHideMobileNav = hideMobileNav.some((path) =>
-    location.pathname.startsWith(path)
-  );
+  const shouldHideMobileNav = hideMobileNav.some((path) => location.pathname.startsWith(path));
   return (
-    <div className="min-h-screen flex bg-white text-black dark:bg-black dark:text-white">
+    <div className="flex min-h-screen bg-white text-black dark:bg-black dark:text-white">
       {/* LEFT SIDEBAR */}
-      <div className="hidden md:block w-105 sticky top-0 h-screen border-r bg-white dark:bg-dark 
-      border-gray-300 dark:border-gray-800 text-gray-600 dark:text-white">
+      <div className="dark:bg-dark sticky top-0 hidden h-screen w-105 border-r border-gray-300 bg-white text-gray-600 md:block dark:border-gray-800 dark:text-white">
         <DesktopSidebar />
       </div>
 
       {/* CENTER */}
-      <div className="flex-1 flex justify-center min-w-0">
-
-        <main className="w-full max-w-xl lg:max-w-5xl pt-15 md:pt-1 min-w-0">
+      <div className="flex min-w-0 flex-1 justify-center">
+        <main
+          className={`w-full max-w-xl min-w-0 lg:max-w-5xl ${
+            location.pathname === '/search' ? 'pt-0' : 'pt-10 md:pt-0'
+          }`}
+        >
           {children}
         </main>
-
       </div>
 
       {/* RIGHT SIDEBAR */}
-      <div className="hidden xl:block w-140 sticky top-0 h-screen border-l p-4  border-gray-300
-       dark:border-gray-800">
+      <div className="sticky top-0 hidden h-screen w-140 border-l border-gray-300 p-4 xl:block dark:border-gray-800">
         <RightSidebar />
       </div>
 
       {/* MOBILE HEADER */}
-      <>
-        {!shouldHideMobileNav && (
-          <MobileHeader />
-        )}
-      </>
+      <>{!shouldHideMobileNav && <MobileHeader />}</>
 
       {/* MOBILE BOTTOM NAV */}
-      <>
-        {!shouldHideMobileNav && (
-          <MobileBottomNav />
-        )}
-      </>
-
+      <>{!shouldHideMobileNav && <MobileBottomNav />}</>
     </div>
   );
 }

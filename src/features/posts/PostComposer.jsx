@@ -38,12 +38,13 @@ function PostComposer({
         bg-white
         dark:bg-black
         p-2
+        mt-5
       "
     >
       <div className="flex items-center gap-4">
         <Avatar
           src={user?.profilePicture}
-          alt={user?.name}
+          alt={`${user?.firstName || ''} ${user?.lastName || ''}`.trim()}
           className="h-11 w-11 mb-5 cursor-pointer"
           onClick={() =>
             navigate(`/profile/${user?._id}`)

@@ -52,7 +52,7 @@ function CommentInput({ postId, onCommentCreated }) {
         {/* profile picture */}
         <Avatar
           src={user?.profilePicture}
-          alt={user?.name}
+          alt={`${user?.firstName || ''} ${user?.lastName || ''}`.trim()}
           className="size-10"
           onClick={() => navigate("/profile")}
         />

@@ -18,7 +18,7 @@ function CreatePostModal({ onPostCreated }) {
   const { isOpen, selectedMedia, closeComposer, removeMedia, clearMedia, openWithMedia } = usePostComposerStore();
 
   const authUser = useAuthStore((state) => state.user);
-  console.log('DEFAULT USER LOCATION:', authUser?.location);
+  
 
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);

@@ -99,7 +99,9 @@ function SavedPostsPage() {
             >
 
               <h2 className="font-bold">
-                {post.user?.name}
+                {post.user?.firstName}{" "}
+                {post.user?.otherName ? `${post.user.otherName} ` : ""}
+                {post.user?.lastName}
               </h2>
 
               <p className="mt-3">
