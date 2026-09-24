@@ -210,6 +210,7 @@ function SearchPage() {
           </div>
         ) : (
           <div className="divide-y divide-gray-100 dark:divide-gray-800">
+            <div className="max-h-72 overflow-y-auto">
             {users.map((user) => {
               const fullName = getFullName(user);
 
@@ -246,6 +247,7 @@ function SearchPage() {
                 </div>
               );
             })}
+            </div>
           </div>
         )}
       </section>
@@ -267,14 +269,17 @@ function SearchPage() {
           </div>
         ) : (
           <div className="min-w-0">
+            <div className="max-h-[600px] overflow-y-auto">
             {posts.map((post) => (
               <PostCard
                 key={post._id}
                 post={post}
                 isFeedMuted={isFeedMuted}
                 setIsFeedMuted={setIsFeedMuted}
+                 compactMedia
               />
             ))}
+            </div>
           </div>
         )}
       </section>

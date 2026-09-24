@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from 'lucide-react';
 import useAuthStore from "../store/useAuthStore";
 import useThemeStore from "../store/themeStore";
 import Card from "../components/ui/Card";
@@ -29,9 +30,23 @@ function SettingsPage() {
   
 
   return (
-    <Card className="max-w-3xl mx-auto px-4 py-6">
+    <Card className="max-w-3xl mx-auto px-4 py-2">
+      
+  <div className="flex h-12 items-center md:hidden">
+    <button
+      type="button"
+      onClick={() => navigate(-1)}
+      className="flex h-9 w-9 items-center justify-center rounded-full text-gray-700 transition 
+      hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-neutral-900"
+      aria-label="Go back"
+    >
+      <ArrowLeft size={22} />
+    </button>
+  </div>
 
-      <h1 className="text-3xl font-bold mb-8">
+  <div className="-mx-4 border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-black"></div>
+
+      <h1 className="text-3xl mt-2 font-bold mb-8">
         Settings
       </h1>
 

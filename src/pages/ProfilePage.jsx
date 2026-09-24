@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { MapPin, Settings, UserPlus, UserCheck, MessageCircle } from 'lucide-react';
+import {  ArrowLeft, MapPin, Settings, UserPlus, UserCheck, MessageCircle } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
@@ -189,6 +189,22 @@ function ProfilePage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl min-w-0 overflow-x-hidden">
+        <div className="flex h-12 items-center px-4 md:hidden">
+      <button
+        type="button"
+        onClick={() => navigate(-1)}
+        className="flex h-9 w-9 items-center justify-center rounded-full text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-neutral-900"
+        aria-label="Go back"
+      >
+        <ArrowLeft size={24} />
+      </button>
+    </div>
+
+     <div className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-black"></div>
+
+
+
+    
       {/* =========================================
           PROFILE HEADER
           ========================================= */}
