@@ -10,11 +10,15 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 import usePostComposerStore from '../store/usePostComposerStore';
+import useMessageStore from "../store/useMessageStore";
 import useAuthStore from '../store/useAuthStore';
 
 function MobileBottomNav() {
   const navigate = useNavigate();
   const location = useLocation();
+  const unreadMessageCount = useMessageStore(
+  (state) => state.unreadCount
+);
 
   const user = useAuthStore((state) => state.user);
 
@@ -84,7 +88,17 @@ function MobileBottomNav() {
           isActive: location.pathname === '/messages',
         })}
       >
-        <MessageCircle size={22} />
+        <div className="relative">
+  <MessageCircle size={24} />
+
+  {unreadMessageCount > 0 && (
+    <span className="absolute -right-3 -top-2 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold text-white">
+      {unreadMessageCount > 99
+        ? "99+"
+        : unreadMessageCount}
+    </span>
+  )}
+</div>
       </button>
 
       <button

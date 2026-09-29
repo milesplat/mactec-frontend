@@ -125,15 +125,19 @@ function ProfilePage() {
     }
   };
 
-  const handleMessage = () => {
-    if (!user) {
-      toast.error('Please login to message users');
-      navigate('/login');
-      return;
-    }
+ const handleMessage = () => {
+  if (!user) {
+    toast.error('Please login to message users');
+    navigate('/login');
+    return;
+  }
 
-    navigate('/messages');
-  };
+  navigate(`/messages?user=${profile._id}`, {
+    state: {
+      user: profile,
+    },
+  });
+};
 
   /*
    * -----------------------------------------

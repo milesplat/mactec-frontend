@@ -1,18 +1,10 @@
-import {
-  Home,
-  Search,
-  PlusCircle,
-  MessageCircle,
-  Bell,
-  User,
-  Settings,
-  LogOut,
-} from 'lucide-react';
+import { Home, Search, PlusCircle, MessageCircle, Bell, Settings, LogOut } from 'lucide-react';
 
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 import useNotificationStore from '../store/useNotificationStore';
+import useMessageStore from "../store/useMessageStore";
 import useAuthStore from '../store/useAuthStore';
 import Avatar from '../components/Avatar';
 
@@ -24,16 +16,15 @@ function DesktopSidebar() {
   const clearAuth = useAuthStore((state) => state.clearAuth);
 
   const unreadCount = useNotificationStore((state) => state.unreadCount);
-  const clearUnreadCount = useNotificationStore(
-    (state) => state.clearUnreadCount
-  );
+  const clearUnreadCount = useNotificationStore((state) => state.clearUnreadCount);
+  const unreadMessageCount = useMessageStore(
+  (state) => state.unreadCount
+);
 
   const linkClass = ({ isActive }) =>
     `flex items-center gap-5 px-4 py-3 rounded-md transition
      ${
-       isActive
-         ? 'bg-red-600 text-white'
-         : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+       isActive ? 'bg-red-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
      }`;
 
   const handleCreate = () => {
@@ -110,15 +101,27 @@ function DesktopSidebar() {
         </button>
 
         <button
-          type="button"
-          onClick={handleMessages}
-          className={linkClass({
-            isActive: location.pathname.startsWith('/messages'),
-          })}
-        >
-          <MessageCircle size={28} />
-          Messages
-        </button>
+  type="button"
+  onClick={handleMessages}
+  className={linkClass({
+    isActive:
+      location.pathname.startsWith("/messages"),
+  })}
+>
+  <div className="relative">
+    <MessageCircle size={28} />
+
+    {unreadMessageCount > 0 && (
+      <span className="absolute -right-3 -top-2 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+        {unreadMessageCount > 99
+          ? "99+"
+          : unreadMessageCount}
+      </span>
+    )}
+  </div>
+
+  Messages
+</button>
 
         <NavLink
           to="/notifications"
@@ -136,7 +139,6 @@ function DesktopSidebar() {
               </span>
             )}
           </div>
-
           Notifications
         </NavLink>
 
@@ -148,17 +150,11 @@ function DesktopSidebar() {
             isActive: location.pathname.startsWith('/profile/'),
           })}
         >
-          <Avatar
-            src={user?.profilePicture}
-            alt={user?.firstName || 'Profile'}
-            size="sm"
-          />
+          <Avatar src={user?.profilePicture} alt={user?.firstName || 'Profile'} size="sm" />
 
           <span className="truncate">
-  {[user?.firstName, user?.otherName, user?.lastName]
-    .filter(Boolean)
-    .join(' ') || 'Profile'}
-</span>
+            {[user?.firstName, user?.otherName, user?.lastName].filter(Boolean).join(' ') || 'Profile'}
+          </span>
         </button>
 
         <button
