@@ -18,42 +18,171 @@ function NotificationsPage() {
 
   const decreaseUnreadCount = useNotificationStore((state) => state.decreaseUnreadCount);
 
+  /*
+   * -----------------------------------------
+   * CACHE HELPERS
+   * -----------------------------------------
+   */
+
+  const NOTIFICATIONS_CACHE_KEY = 'notifications';
+
+  const loadCachedNotifications = () => {
+    try {
+      const cachedNotifications = localStorage.getItem(NOTIFICATIONS_CACHE_KEY);
+
+      if (!cachedNotifications) {
+        return null;
+      }
+
+      const parsedNotifications = JSON.parse(cachedNotifications);
+
+      if (!Array.isArray(parsedNotifications)) {
+        localStorage.removeItem(NOTIFICATIONS_CACHE_KEY);
+
+        return null;
+      }
+
+      return parsedNotifications;
+    } catch (error) {
+      console.error('Failed to load cached notifications:', error);
+
+      localStorage.removeItem(NOTIFICATIONS_CACHE_KEY);
+
+      return null;
+    }
+  };
+
+  const saveNotificationsToCache = (notificationsData) => {
+    if (!Array.isArray(notificationsData)) {
+      return;
+    }
+
+    try {
+      localStorage.setItem(NOTIFICATIONS_CACHE_KEY, JSON.stringify(notificationsData));
+    } catch (error) {
+      console.error('Failed to cache notifications:', error);
+    }
+  };
+
+  /*
+   * -----------------------------------------
+   * FETCH NOTIFICATIONS
+   * -----------------------------------------
+   */
+
   useEffect(() => {
+    const cachedNotifications = loadCachedNotifications();
+
+    /*
+     * -----------------------------------------
+     * SHOW CACHE FIRST
+     * -----------------------------------------
+     */
+
+    if (cachedNotifications) {
+      setNotifications(cachedNotifications);
+      setLoading(false);
+
+      /*
+       * Update unread badge immediately from
+       * cached data.
+       */
+
+      const cachedUnreadCount = cachedNotifications.filter((notification) => !notification.isRead).length;
+
+      setUnreadCount(cachedUnreadCount);
+    } else {
+      /*
+       * No cached data.
+       *
+       * Show skeleton while the first request
+       * is loading.
+       */
+
+      setNotifications([]);
+      setLoading(true);
+    }
+
+    /*
+     * -----------------------------------------
+     * FETCH FRESH DATA
+     * -----------------------------------------
+     */
+
     const fetchNotifications = async () => {
       try {
-        setLoading(true);
-
         const res = await api.get('/notifications');
 
         const fetchedNotifications = res.data.notifications || [];
 
         setNotifications(fetchedNotifications);
 
+        saveNotificationsToCache(fetchedNotifications);
+
+        /*
+         * Update unread count immediately.
+         */
+
         const unreadCount = fetchedNotifications.filter((notification) => !notification.isRead).length;
 
         setUnreadCount(unreadCount);
 
-        if (unreadCount > 0) {
-          await api.put('/notifications/read');
+        /*
+         * -----------------------------------------
+         * MARK ALL AS READ IN BACKGROUND
+         * -----------------------------------------
+         *
+         * IMPORTANT:
+         * We do NOT await this request.
+         *
+         * The notifications are already visible.
+         */
 
-          setNotifications((prev) =>
-            prev.map((notification) => ({
-              ...notification,
-              isRead: true,
-            })),
-          );
+        if (unreadCount > 0) {
+          api
+            .put('/notifications/read')
+            .then(() => {
+              setNotifications((prev) => {
+                const updatedNotifications = prev.map((notification) => ({
+                  ...notification,
+                  isRead: true,
+                }));
+
+                saveNotificationsToCache(updatedNotifications);
+
+                return updatedNotifications;
+              });
+
+              setUnreadCount(0);
+            })
+            .catch((error) => {
+              console.error('Failed to mark notifications as read:', error);
+            });
         }
       } catch (error) {
         console.error(error);
 
-        toast.error(error?.response?.data?.message || 'Failed to fetch notifications');
+        /*
+         * Only show an error if there was
+         * nothing cached to display.
+         */
+
+        if (!cachedNotifications) {
+          toast.error(error?.response?.data?.message || 'Failed to fetch notifications');
+        }
       } finally {
         setLoading(false);
       }
     };
 
     fetchNotifications();
-  }, []);
+  }, [setUnreadCount]);
+
+  /*
+   * -----------------------------------------
+   * NOTIFICATION TEXT
+   * -----------------------------------------
+   */
 
   const getNotificationText = (notification) => {
     const senderName = [notification.sender?.firstName, notification.sender?.otherName, notification.sender?.lastName]
@@ -94,6 +223,12 @@ function NotificationsPage() {
     }
   };
 
+  /*
+   * -----------------------------------------
+   * NOTIFICATION ICON
+   * -----------------------------------------
+   */
+
   const getNotificationIcon = (type) => {
     switch (type) {
       case 'like':
@@ -113,20 +248,49 @@ function NotificationsPage() {
     }
   };
 
+  /*
+   * -----------------------------------------
+   * CLICK NOTIFICATION
+   * -----------------------------------------
+   */
+
   const handleNotificationClick = async (notification) => {
     if (!notification.isRead) {
-      try {
-        await api.put(`/notifications/${notification._id}/read`);
+      /*
+       * Update the UI immediately.
+       */
 
-        setNotifications((prev) =>
-          prev.map((item) => (item._id === notification._id ? { ...item, isRead: true } : item)),
+      setNotifications((prev) => {
+        const updatedNotifications = prev.map((item) =>
+          item._id === notification._id
+            ? {
+                ...item,
+                isRead: true,
+              }
+            : item,
         );
 
-        decreaseUnreadCount();
+        saveNotificationsToCache(updatedNotifications);
+
+        return updatedNotifications;
+      });
+
+      decreaseUnreadCount();
+
+      /*
+       * Mark it as read in the background.
+       */
+
+      try {
+        await api.put(`/notifications/${notification._id}/read`);
       } catch (error) {
         console.error('Failed to mark notification as read:', error);
       }
     }
+
+    /*
+     * Follow notification
+     */
 
     if (notification.type === 'follow') {
       if (notification.sender?._id) {
@@ -136,45 +300,78 @@ function NotificationsPage() {
       return;
     }
 
+    /*
+     * Post notification
+     */
+
     if (notification.post?._id) {
       navigate(`/post/${notification.post._id}`);
     }
   };
 
-  // const handleNotificationClick = (notification) => {
-  //   if (notification.type === 'follow') {
-  //     if (notification.sender?._id) {
-  //       navigate(`/profile/${notification.sender._id}`);
-  //     }
+  /*
+   * -----------------------------------------
+   * NOTIFICATION SKELETON
+   * -----------------------------------------
+   */
 
-  //     return;
-  //   }
+  const NotificationsSkeleton = () => {
+    return (
+      <div className="animate-pulse">
+        {[1, 2, 3, 4, 5].map((item) => (
+          <div
+            key={item}
+            className="mt-3 flex w-full items-center gap-3 border-b border-gray-200 px-4 py-4 dark:border-gray-800"
+          >
+            <div className="h-11 w-11 flex-shrink-0 rounded-full bg-gray-200 dark:bg-neutral-800" />
 
-  //   if (notification.post?._id) {
-  //     navigate(`/post/${notification.post._id}`);
-  //   }
-  // };
+            <div className="min-w-0 flex-1">
+              <div className="mb-2 h-3 w-3/4 rounded bg-gray-200 dark:bg-neutral-800" />
 
-  if (loading) {
+              <div className="h-2 w-20 rounded bg-gray-200 dark:bg-neutral-800" />
+            </div>
+
+            <div className="h-9 w-9 flex-shrink-0 rounded-full bg-gray-200 dark:bg-neutral-800" />
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  /*
+   * -----------------------------------------
+   * INITIAL LOADING
+   * -----------------------------------------
+   */
+
+  if (loading && notifications.length === 0) {
     return (
       <div className="mx-auto w-full max-w-3xl">
         <div className="border-b border-gray-200 px-4 py-4 dark:border-gray-800">
           <h1 className="text-xl font-bold">Notifications</h1>
         </div>
 
-        <div className="px-4 py-10 text-center text-gray-500">Loading notifications...</div>
+        <NotificationsSkeleton />
       </div>
     );
   }
 
+  /*
+   * -----------------------------------------
+   * PAGE
+   * -----------------------------------------
+   */
+
   return (
     <div className="mx-auto w-full max-w-5xl min-w-0 overflow-x-hidden">
       {/* Header */}
-      <div className="hidden md:block border-b border-gray-200 bg-white px-4 py-4 dark:border-gray-800 dark:bg-black">
+
+      <div className="hidden border-b border-gray-200 bg-white px-4 py-4 md:block dark:border-gray-800 dark:bg-black">
         <h1 className="text-xl font-bold">Notifications</h1>
       </div>
 
       {/* Empty state */}
+
       {notifications.length === 0 ? (
         <div className="flex flex-col items-center justify-center px-4 py-20 text-center">
           <Bell size={42} className="mb-4 text-gray-400" />
@@ -195,9 +392,11 @@ function NotificationsPage() {
               } hover:bg-gray-100 dark:hover:bg-neutral-800`}
             >
               {/* Avatar */}
+
               <Avatar src={notification.sender?.profilePicture} alt="" className="h-11 w-11 flex-shrink-0" />
 
               {/* Notification content */}
+
               <div className="min-w-0 flex-1">
                 <p className="text-sm leading-relaxed">{getNotificationText(notification)}</p>
 
@@ -209,6 +408,7 @@ function NotificationsPage() {
               </div>
 
               {/* Notification icon */}
+
               <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-gray-100 dark:bg-neutral-800">
                 {getNotificationIcon(notification.type)}
               </div>

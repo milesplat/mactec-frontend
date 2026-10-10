@@ -47,7 +47,7 @@ function PostComposer({
           alt={`${user?.firstName || ''} ${user?.lastName || ''}`.trim()}
           className="h-11 w-11 mb-5 cursor-pointer"
           onClick={() =>
-            navigate(`/profile/${user?._id}`)
+            navigate(`/profile/${user._id || user.id}`)
           }
         />
 

@@ -60,7 +60,7 @@ function MobileBottomNav() {
       return;
     }
 
-    navigate(`/profile/${user._id}`);
+    navigate(`/profile/${user._id || user.id}`);
   };
 
   return (

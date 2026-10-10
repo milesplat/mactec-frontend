@@ -12,9 +12,10 @@ import LocationPickerModal from '../components/LocationPickerModal';
 function EditProfilePage() {
   const navigate = useNavigate();
 
+  const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
 
-  const [loading, setLoading] = useState(true);
+  
   const [saving, setSaving] = useState(false);
 
   const [showLocationPicker, setShowLocationPicker] = useState(false);
@@ -24,16 +25,18 @@ function EditProfilePage() {
   const fileInputRef = useRef(null);
 
   const [formData, setFormData] = useState({
-    location: {
-      name: '',
-      countryCode: '',
-      stateCode: null,
-    },
-    profilePicture: '',
-    bio: '',
-    dateOfBirth: '',
-    gender: '',
-  });
+  location: {
+    name: user?.location?.name || '',
+    countryCode: user?.location?.countryCode || '',
+    stateCode: user?.location?.stateCode || null,
+  },
+  profilePicture: user?.profilePicture || '',
+  bio: user?.bio || '',
+  dateOfBirth: user?.dateOfBirth
+    ? new Date(user.dateOfBirth).toISOString().split('T')[0]
+    : '',
+  gender: user?.gender || '',
+});
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -61,8 +64,6 @@ function EditProfilePage() {
         toast.error(
           error?.response?.data?.message || 'Failed to load profile'
         );
-      } finally {
-        setLoading(false);
       }
     };
 
@@ -189,15 +190,7 @@ function EditProfilePage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="mx-auto w-full max-w-2xl px-4 py-10">
-        <p className="text-center text-gray-500">
-          Loading profile...
-        </p>
-      </div>
-    );
-  }
+
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-6">

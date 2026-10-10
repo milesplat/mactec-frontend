@@ -5,7 +5,7 @@ import RightSidebar from '../components/RightSidebar';
 import { useLocation } from 'react-router-dom';
 import api from '../lib/axios';
 import useNotificationStore from '../store/useNotificationStore';
-import useMessageStore from "../store/useMessageStore";
+import useMessageStore from '../store/useMessageStore';
 import { useEffect } from 'react';
 import useAuthStore from '../store/useAuthStore';
 
@@ -14,42 +14,55 @@ function MainLayout({ children }) {
 
   const setUnreadCount = useNotificationStore((state) => state.setUnreadCount);
   const user = useAuthStore((state) => state.user);
-const setUnreadMessageCount = useMessageStore(
-  (state) => state.setUnreadCount
-);
-
-  useEffect(() => {
-  if (!user?._id) {
-    setUnreadMessageCount(0);
-    return;
-  }
-
-  const fetchUnreadMessageCount = async () => {
-    try {
-      const res = await api.get(
-        "/messages/unread-count"
-      );
-
-      setUnreadMessageCount(
-        res.data.unreadCount || 0
-      );
-    } catch (error) {
-      console.error(
-        "Failed to fetch unread message count:",
-        error
-      );
-    }
-  };
-
-  fetchUnreadMessageCount();
-
-  const interval = setInterval(
-    fetchUnreadMessageCount,
-    5000
+  
+  const setUnreadMessageCount = useMessageStore(
+    (state) => state.setUnreadCount
   );
 
-  return () => clearInterval(interval);
-}, [user?._id, setUnreadMessageCount]);
+  
+
+  /*
+   * -----------------------------------------
+   * UNREAD MESSAGE COUNT
+   * -----------------------------------------
+   */
+
+  useEffect(() => {
+    if (!user?._id) {
+      setUnreadMessageCount(0);
+      return;
+    }
+
+    const fetchUnreadMessageCount = async () => {
+      try {
+        const res = await api.get('/messages/unread-count');
+
+        setUnreadMessageCount(
+          res.data.unreadCount || 0
+        );
+      } catch (error) {
+        console.error(
+          'Failed to fetch unread message count:',
+          error
+        );
+      }
+    };
+
+    fetchUnreadMessageCount();
+
+    const interval = setInterval(
+      fetchUnreadMessageCount,
+      5000
+    );
+
+    return () => clearInterval(interval);
+  }, [user?._id, setUnreadMessageCount]);
+
+  /*
+   * -----------------------------------------
+   * UNREAD NOTIFICATION COUNT
+   * -----------------------------------------
+   */
 
   useEffect(() => {
     const fetchUnreadCount = async () => {
@@ -58,33 +71,64 @@ const setUnreadMessageCount = useMessageStore(
 
         setUnreadCount(res.data.unreadCount || 0);
       } catch (error) {
-        console.error('Failed to fetch unread notification count:', error);
+        console.error(
+          'Failed to fetch unread notification count:',
+          error
+        );
       }
     };
 
     fetchUnreadCount();
 
-    const interval = setInterval(fetchUnreadCount, 5000);
+    const interval = setInterval(
+      fetchUnreadCount,
+      5000
+    );
 
     return () => clearInterval(interval);
   }, [setUnreadCount]);
 
-  const hideMobileNav = ['/post/', '/edit-post/', '/create-post', '/settings', '/search', '/profile'];
+  const hideMobileNav = [
+    '/post/',
+    '/edit-post/',
+    '/create-post',
+    '/settings',
+    '/search',
+    '/profile',
+  ];
 
-  const shouldHideMobileNav = hideMobileNav.some((path) => location.pathname.startsWith(path));
+  const shouldHideMobileNav = hideMobileNav.some((path) =>
+    location.pathname.startsWith(path)
+  );
+
   const isMessagesPage = location.pathname === '/messages';
-const hasOpenChat = isMessagesPage && new URLSearchParams(location.search).has('user');
+
+  const hasOpenChat =
+    isMessagesPage &&
+    new URLSearchParams(location.search).has('user');
+
   return (
     <div className="flex min-h-screen bg-white text-black dark:bg-black dark:text-white">
+
       {/* LEFT SIDEBAR */}
       <div className="dark:bg-dark sticky top-0 hidden h-screen w-105 border-r border-gray-300 bg-white text-gray-600 md:block dark:border-gray-800 dark:text-white">
         <DesktopSidebar />
       </div>
 
       {/* CENTER */}
-      <div className={`flex min-w-0 flex-1 ${location.pathname === '/messages' ? 'justify-start' : 'justify-center'}`}>
+      <div
+        className={`flex min-w-0 flex-1 ${
+          location.pathname === '/messages'
+            ? 'justify-start'
+            : 'justify-center'
+        }`}
+      >
         <main
-          className={`w-full min-w-0 ${location.pathname === '/messages' ? 'max-w-none' : 'max-w-xl lg:max-w-5xl'} ${
+          className={`w-full min-w-0 ${
+            location.pathname === '/messages'
+              ? 'max-w-none'
+              : 'max-w-xl lg:max-w-5xl'
+          } ${
             location.pathname === '/search' ||
             location.pathname === '/settings' ||
             location.pathname.startsWith('/profile/') ||
@@ -104,10 +148,14 @@ const hasOpenChat = isMessagesPage && new URLSearchParams(location.search).has('
       )}
 
       {/* MOBILE HEADER */}
-      <>{!shouldHideMobileNav && !isMessagesPage && <MobileHeader />}</>
+      <>
+        {!shouldHideMobileNav && !isMessagesPage && <MobileHeader />}
+      </>
 
       {/* MOBILE BOTTOM NAV */}
-      <>{!shouldHideMobileNav && !hasOpenChat && <MobileBottomNav />}</>
+      <>
+        {!shouldHideMobileNav && !hasOpenChat && <MobileBottomNav />}
+      </>
     </div>
   );
 }

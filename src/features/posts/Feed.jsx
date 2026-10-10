@@ -11,9 +11,7 @@ import LocationPickerModal from '../../components/LocationPickerModal';
 
 function Feed() {
   const openComposer = usePostComposerStore((state) => state.openComposer);
-
   const openWithMedia = usePostComposerStore((state) => state.openWithMedia);
-
   const authUser = useAuthStore((state) => state.user);
 
   const [posts, setPosts] = useState([]);
@@ -21,6 +19,75 @@ function Feed() {
 
   const [feedLocation, setFeedLocation] = useState(null);
   const [showLocationPicker, setShowLocationPicker] = useState(false);
+  const [loadingPosts, setLoadingPosts] = useState(false);
+  const [postUpload, setPostUpload] = useState({
+    active: false,
+    progress: 0,
+    status: 'uploading',
+    label: '',
+    error: '',
+  });
+
+  /*
+   * -----------------------------------------
+   * FEED CACHE
+   * -----------------------------------------
+   */
+
+  const getFeedCacheKey = (location) => {
+    if (!location?.countryCode) {
+      return null;
+    }
+
+    return `homeFeedPosts:${location.countryCode}:${location.stateCode || 'all'}`;
+  };
+
+  const savePostsToCache = (location, postsToCache) => {
+    const cacheKey = getFeedCacheKey(location);
+
+    if (!cacheKey) {
+      return;
+    }
+
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify(postsToCache));
+    } catch (error) {
+      console.error('Failed to cache home feed posts:', error);
+    }
+  };
+
+  const loadPostsFromCache = (location) => {
+    const cacheKey = getFeedCacheKey(location);
+
+    if (!cacheKey) {
+      return null;
+    }
+
+    try {
+      const cachedPosts = localStorage.getItem(cacheKey);
+
+      if (!cachedPosts) {
+        return null;
+      }
+
+      const parsedPosts = JSON.parse(cachedPosts);
+
+      if (!Array.isArray(parsedPosts)) {
+        localStorage.removeItem(cacheKey);
+        return null;
+      }
+
+      return parsedPosts;
+    } catch (error) {
+      console.error('Failed to read cached home feed posts:', error);
+
+      if (cacheKey) {
+        localStorage.removeItem(cacheKey);
+      }
+
+      return null;
+    }
+  };
 
   /*
    * -----------------------------------------
@@ -46,13 +113,33 @@ function Feed() {
           localStorage.removeItem('homeFeedLocation');
         }
       }
+
       /*
        * =========================================
        * REGISTERED USER
        * =========================================
+       *
+       * Start the feed immediately using the
+       * location already available in authUser.
+       *
+       * The location-name lookup happens in the
+       * background and does not block the feed.
        */
 
       if (authUser?.location?.countryCode) {
+        const userLocation = {
+          countryCode: authUser.location.countryCode,
+          stateCode: authUser.location.stateCode || null,
+          name: authUser.location.name || 'Select location',
+        };
+
+        setFeedLocation(userLocation);
+        setShowLocationPicker(false);
+
+        /*
+         * Resolve the full location name in the
+         * background without blocking the feed.
+         */
         try {
           const params = new URLSearchParams();
 
@@ -64,28 +151,17 @@ function Feed() {
 
           const res = await api.get(`/locations/by-codes?${params.toString()}`);
 
-          setFeedLocation(res.data.data);
-
-          /*
-           * Registered users do NOT get the
-           * guest location modal.
-           */
-          setShowLocationPicker(false);
-
-          return;
+          if (res.data.data) {
+            setFeedLocation((currentLocation) => ({
+              ...currentLocation,
+              ...res.data.data,
+            }));
+          }
         } catch (error) {
           console.error('Failed to load user location:', error);
-
-          setFeedLocation({
-            countryCode: authUser.location.countryCode,
-
-            stateCode: authUser.location.stateCode || null,
-
-            name: 'Select location',
-          });
-
-          return;
         }
+
+        return;
       }
 
       /*
@@ -96,15 +172,11 @@ function Feed() {
 
       const savedLocation = localStorage.getItem('guestFeedLocation');
 
-      /*
-       * Guest already selected a location before.
-       */
       if (savedLocation) {
         try {
           const parsedLocation = JSON.parse(savedLocation);
 
           setFeedLocation(parsedLocation);
-
           setShowLocationPicker(false);
 
           return;
@@ -116,17 +188,10 @@ function Feed() {
       }
 
       /*
-       *
        * BRAND NEW GUEST
-       *
-       *
-       * No account + no saved location.
-       *
-       * Force them to choose a location.
        */
 
       setFeedLocation(null);
-
       setShowLocationPicker(true);
     };
 
@@ -145,6 +210,40 @@ function Feed() {
         return;
       }
 
+      /*
+       * -----------------------------------------
+       * LOAD CACHE FIRST
+       * -----------------------------------------
+       */
+
+      const cachedPosts = loadPostsFromCache(feedLocation);
+
+      if (cachedPosts && cachedPosts.length > 0) {
+        /*
+         * Show cached content immediately.
+         *
+         * IMPORTANT:
+         * We do NOT show a skeleton here.
+         */
+        setPosts(cachedPosts);
+        setLoadingPosts(false);
+      } else {
+        /*
+         * No cached data.
+         *
+         * Show the page shell immediately and
+         * skeleton content while waiting.
+         */
+        setPosts([]);
+        setLoadingPosts(true);
+      }
+
+      /*
+       * -----------------------------------------
+       * FETCH FRESH DATA IN BACKGROUND
+       * -----------------------------------------
+       */
+
       try {
         const params = new URLSearchParams();
 
@@ -158,14 +257,19 @@ function Feed() {
           withCredentials: true,
         });
 
-        setPosts(res.data.posts);
+        const freshPosts = res.data.posts || [];
+
+        setPosts(freshPosts);
+        savePostsToCache(feedLocation, freshPosts);
       } catch (error) {
         console.error('Failed to fetch posts:', error);
+      } finally {
+        setLoadingPosts(false);
       }
     };
 
     fetchPosts();
-  }, [feedLocation]);
+  }, [feedLocation?.countryCode, feedLocation?.stateCode]);
 
   /*
    * -----------------------------------------
@@ -176,26 +280,21 @@ function Feed() {
   const handleLocationSelect = (location) => {
     const newLocation = {
       type: location.type,
-
       name: location.name,
-
       countryCode: location.countryCode,
-
       stateCode: location.stateCode || null,
-
       countryName: location.countryName || null,
     };
 
     setFeedLocation(newLocation);
 
     /*
-     * Save guest location in browser.
-     *
-     * This does NOT change the registered user's
-     * profile/default location.
+     * Save selected feed location.
      */
-     
-    localStorage.setItem('homeFeedLocation', JSON.stringify(newLocation));
+    localStorage.setItem(
+      'homeFeedLocation',
+      JSON.stringify(newLocation)
+    );
 
     setShowLocationPicker(false);
   };
@@ -206,18 +305,29 @@ function Feed() {
    * -----------------------------------------
    */
 
+  const handlePostUploadStateChange = (state) => {
+  setPostUpload((current) => ({
+    ...current,
+    ...state,
+  }));
+};
+
   const handlePostCreated = (newPost) => {
-    /*
-     * Only add the new post if it belongs to the
-     * currently active feed location.
-     */
+    const matchesCountry =
+      newPost.location?.countryCode === feedLocation?.countryCode;
 
-    const matchesCountry = newPost.location?.countryCode === feedLocation?.countryCode;
-
-    const matchesState = !feedLocation?.stateCode || newPost.location?.stateCode === feedLocation.stateCode;
+    const matchesState =
+      !feedLocation?.stateCode ||
+      newPost.location?.stateCode === feedLocation.stateCode;
 
     if (matchesCountry && matchesState) {
-      setPosts((currentPosts) => [newPost, ...currentPosts]);
+      setPosts((currentPosts) => {
+        const updatedPosts = [newPost, ...currentPosts];
+
+        savePostsToCache(feedLocation, updatedPosts);
+
+        return updatedPosts;
+      });
     }
   };
 
@@ -228,7 +338,47 @@ function Feed() {
    */
 
   const handlePostDeleted = (postId) => {
-    setPosts((currentPosts) => currentPosts.filter((post) => post._id !== postId));
+    setPosts((currentPosts) => {
+      const updatedPosts = currentPosts.filter(
+        (post) => post._id !== postId
+      );
+
+      savePostsToCache(feedLocation, updatedPosts);
+
+      return updatedPosts;
+    });
+  };
+
+  /*
+   * -----------------------------------------
+   * SKELETON
+   * -----------------------------------------
+   */
+
+  const FeedSkeleton = () => {
+    return (
+      <>
+        {[1, 2, 3].map((item) => (
+          <div
+            key={item}
+            className="animate-pulse border-b border-gray-200 px-4 py-4 dark:border-gray-800"
+          >
+            <div className="mb-3 flex items-center gap-3">
+              <div className="h-10 w-10 rounded-full bg-gray-200 dark:bg-neutral-800" />
+
+              <div className="flex-1">
+                <div className="mb-2 h-3 w-32 rounded bg-gray-200 dark:bg-neutral-800" />
+                <div className="h-2 w-20 rounded bg-gray-200 dark:bg-neutral-800" />
+              </div>
+            </div>
+
+            <div className="mb-3 h-3 w-3/4 rounded bg-gray-200 dark:bg-neutral-800" />
+
+            <div className="h-64 w-full rounded-xl bg-gray-200 dark:bg-neutral-800" />
+          </div>
+        ))}
+      </>
+    );
   };
 
   return (
@@ -246,7 +396,9 @@ function Feed() {
           <div className="flex items-center gap-2">
             <span>📍</span>
 
-            <span className="font-medium">{feedLocation?.name || 'Select location'}</span>
+            <span className="font-medium">
+              {feedLocation?.name || 'Select location'}
+            </span>
           </div>
 
           <span className="mb-2 text-gray-400">⌄</span>
@@ -258,18 +410,58 @@ function Feed() {
       ===================================== */}
 
       <div className="hidden md:block">
-        <PostComposer onOpenComposer={openComposer} onFilesSelected={openWithMedia} />
+        <PostComposer
+          onOpenComposer={openComposer}
+          onFilesSelected={openWithMedia}
+        />
       </div>
 
       {/* =====================================
           CREATE POST MODAL
       ===================================== */}
 
-      <CreatePostModal onPostCreated={handlePostCreated} />
+      <CreatePostModal onPostCreated={handlePostCreated}  onUploadStateChange={handlePostUploadStateChange}/>
+
+      {postUpload.active && (
+  <div className="border-b border-gray-200 px-4 py-3 dark:border-gray-800">
+    <div className="mb-1 flex items-center justify-between text-xs">
+      <span className="font-medium text-gray-600 dark:text-gray-300">
+        {postUpload.label || 'Uploading media...'}
+      </span>
+
+      <span className="font-semibold text-gray-700 dark:text-gray-200">
+        {postUpload.progress}%
+      </span>
+    </div>
+
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800">
+      <div
+        className={`h-full transition-all duration-200 ${
+          postUpload.status === 'failed'
+            ? 'bg-red-600'
+            : 'bg-red-600'
+        }`}
+        style={{
+          width: `${postUpload.progress}%`,
+        }}
+      />
+    </div>
+
+    {postUpload.status === 'failed' && (
+      <p className="mt-2 text-xs text-red-600">
+        {postUpload.error || 'Failed to create post.'}
+      </p>
+    )}
+  </div>
+)}
 
       {/* =====================================
           FEED POSTS
       ===================================== */}
+
+      {feedLocation && loadingPosts && posts.length === 0 && (
+        <FeedSkeleton />
+      )}
 
       {feedLocation &&
         posts.map((post) => (
