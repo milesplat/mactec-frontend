@@ -1,13 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import {
-  ArrowLeft,
-  MapPin,
-  Settings,
-  UserPlus,
-  UserCheck,
-  MessageCircle,
-} from 'lucide-react';
+import { ArrowLeft, MapPin, Settings, UserPlus, UserCheck, MessageCircle } from 'lucide-react';
 
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -22,7 +15,6 @@ import Avatar from '../components/Avatar';
 import PostCard from '../features/posts/PostCard';
 
 import MediaViewer from '../components/MediaViewer/MediaViewer';
-
 
 function ProfilePage() {
   const { id } = useParams();
@@ -47,9 +39,7 @@ function ProfilePage() {
 
   const currentUserId = user?._id || user?.id;
 
-  const isOwnProfile =
-    currentUserId && String(currentUserId) === String(id);
-
+  const isOwnProfile = currentUserId && String(currentUserId) === String(id);
 
   /*
    * -----------------------------------------
@@ -163,7 +153,6 @@ function ProfilePage() {
     }
   };
 
-
   /*
    * -----------------------------------------
    * FETCH PROFILE
@@ -220,10 +209,7 @@ function ProfilePage() {
          * no cached profile available.
          */
         if (!cachedProfile) {
-          toast.error(
-            error?.response?.data?.message ||
-              'Failed to fetch profile'
-          );
+          toast.error(error?.response?.data?.message || 'Failed to fetch profile');
         }
       } finally {
         setLoadingProfile(false);
@@ -232,7 +218,6 @@ function ProfilePage() {
 
     fetchProfile();
   }, [id]);
-
 
   /*
    * -----------------------------------------
@@ -284,10 +269,7 @@ function ProfilePage() {
          * no cached posts available.
          */
         if (!cachedPosts || cachedPosts.length === 0) {
-          toast.error(
-            error?.response?.data?.message ||
-              'Failed to fetch posts'
-          );
+          toast.error(error?.response?.data?.message || 'Failed to fetch posts');
         }
       } finally {
         setLoadingPosts(false);
@@ -296,7 +278,6 @@ function ProfilePage() {
 
     fetchUserPosts();
   }, [id]);
-
 
   /*
    * -----------------------------------------
@@ -321,19 +302,14 @@ function ProfilePage() {
       setProfile((prev) => {
         if (!prev) return prev;
 
-        const isNowFollowing =
-          res.data.message === 'User followed';
+        const isNowFollowing = res.data.message === 'User followed';
 
         const updatedProfile = {
           ...prev,
 
           followers: isNowFollowing
             ? [...(prev.followers || []), currentUserId]
-            : (prev.followers || []).filter(
-                (follower) =>
-                  String(follower?._id || follower) !==
-                  String(currentUserId)
-              ),
+            : (prev.followers || []).filter((follower) => String(follower?._id || follower) !== String(currentUserId)),
         };
 
         /*
@@ -347,15 +323,11 @@ function ProfilePage() {
     } catch (error) {
       console.error(error);
 
-      toast.error(
-        error?.response?.data?.message ||
-          'Failed to update follow'
-      );
+      toast.error(error?.response?.data?.message || 'Failed to update follow');
     } finally {
       setFollowLoading(false);
     }
   };
-
 
   /*
    * -----------------------------------------
@@ -379,7 +351,6 @@ function ProfilePage() {
     });
   };
 
-
   /*
    * -----------------------------------------
    * DELETE POST
@@ -388,16 +359,13 @@ function ProfilePage() {
 
   const handlePostDeleted = (postId) => {
     setPosts((prev) => {
-      const updatedPosts = prev.filter(
-        (post) => post._id !== postId
-      );
+      const updatedPosts = prev.filter((post) => post._id !== postId);
 
       savePostsToCache(id, updatedPosts);
 
       return updatedPosts;
     });
   };
-
 
   /*
    * -----------------------------------------
@@ -407,8 +375,7 @@ function ProfilePage() {
 
   const ProfileSkeleton = () => {
     return (
-      <div className="mx-auto w-full max-w-5xl min-w-0 overflow-x-hidden animate-pulse">
-
+      <div className="mx-auto w-full max-w-5xl min-w-0 animate-pulse overflow-x-hidden">
         {/* Mobile header */}
         <div className="flex h-12 items-center px-4 md:hidden">
           <div className="h-9 w-9 rounded-full bg-gray-200 dark:bg-neutral-800" />
@@ -416,9 +383,8 @@ function ProfilePage() {
 
         {/* Profile header */}
         <div className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-black">
-          <div className="px-4 pb-5 pt-5">
-
-            <div className="h-28 w-28 rounded-full bg-gray-200 dark:bg-neutral-800 md:h-32 md:w-32" />
+          <div className="px-4 pt-5 pb-5">
+            <div className="h-28 w-28 rounded-full bg-gray-200 md:h-32 md:w-32 dark:bg-neutral-800" />
 
             <div className="mt-4 flex justify-end">
               <div className="h-10 w-32 rounded-full bg-gray-200 dark:bg-neutral-800" />
@@ -433,7 +399,6 @@ function ProfilePage() {
             <div className="mt-4 h-4 w-40 rounded bg-gray-200 dark:bg-neutral-800" />
 
             <div className="mt-5 h-5 w-56 rounded bg-gray-200 dark:bg-neutral-800" />
-
           </div>
         </div>
 
@@ -444,10 +409,7 @@ function ProfilePage() {
 
         {/* Posts skeleton */}
         {[1, 2].map((item) => (
-          <div
-            key={item}
-            className="border-b border-gray-200 px-4 py-4 dark:border-gray-800"
-          >
+          <div key={item} className="border-b border-gray-200 px-4 py-4 dark:border-gray-800">
             <div className="mb-3 flex items-center gap-3">
               <div className="h-10 w-10 rounded-full bg-gray-200 dark:bg-neutral-800" />
 
@@ -466,7 +428,6 @@ function ProfilePage() {
     );
   };
 
-
   /*
    * -----------------------------------------
    * INITIAL LOADING
@@ -480,7 +441,6 @@ function ProfilePage() {
     return <ProfileSkeleton />;
   }
 
-
   /*
    * -----------------------------------------
    * PROFILE NOT FOUND
@@ -490,46 +450,28 @@ function ProfilePage() {
   if (!profile) {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-10 text-center">
-        <h1 className="text-xl font-semibold">
-          Profile not found
-        </h1>
+        <h1 className="text-xl font-semibold">Profile not found</h1>
 
-        <button
-          onClick={() => navigate('/')}
-          className="mt-4 rounded-full bg-red-600 px-5 py-2 font-medium text-white"
-        >
+        <button onClick={() => navigate('/')} className="mt-4 rounded-full bg-red-600 px-5 py-2 font-medium text-white">
           Go Home
         </button>
       </div>
     );
   }
 
-
   const followersCount = profile.followers?.length || 0;
 
   const followingCount = profile.following?.length || 0;
 
   const isFollowing =
-    profile.followers?.some(
-      (follower) =>
-        String(follower?._id || follower) ===
-        String(currentUserId)
-    ) || false;
+    profile.followers?.some((follower) => String(follower?._id || follower) === String(currentUserId)) || false;
 
-  const fullName = [
-    profile.firstName,
-    profile.otherName,
-    profile.lastName,
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const fullName = [profile.firstName, profile.otherName, profile.lastName].filter(Boolean).join(' ');
 
   const locationLabel = profile.location?.name || '';
 
-
   return (
     <div className="mx-auto w-full max-w-5xl min-w-0 overflow-x-hidden">
-
       {/* =========================================
           MOBILE HEADER
           ========================================= */}
@@ -545,18 +487,14 @@ function ProfilePage() {
         </button>
       </div>
 
-
       <div className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-black" />
-
 
       {/* =========================================
           PROFILE HEADER
           ========================================= */}
 
       <div className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-black">
-
-        <div className="px-4 pb-5 pt-5">
-
+        <div className="px-4 pt-5 pb-5">
           {/* Profile picture */}
 
           <div>
@@ -573,18 +511,15 @@ function ProfilePage() {
             />
           </div>
 
-
           {/* Action button */}
 
           <div className="mt-3 flex flex-wrap justify-end gap-2">
-
             {isOwnProfile ? (
               <button
                 onClick={() => navigate('/edit-profile')}
                 className="flex items-center gap-2 rounded-full border border-gray-300 px-5 py-2 font-semibold hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800"
               >
                 <Settings size={17} />
-
                 Edit Profile
               </button>
             ) : (
@@ -594,7 +529,6 @@ function ProfilePage() {
                   className="mr-2 flex items-center gap-2 rounded-full border border-gray-300 px-5 py-2 font-semibold hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800"
                 >
                   <MessageCircle size={17} />
-
                   Message
                 </button>
 
@@ -606,46 +540,30 @@ function ProfilePage() {
                   {isFollowing ? (
                     <>
                       <UserCheck size={17} />
-
                       Following
                     </>
                   ) : (
                     <>
                       <UserPlus size={17} />
-
                       Follow
                     </>
                   )}
                 </button>
               </>
             )}
-
           </div>
-
 
           {/* Name */}
 
           <div className="mt-2">
-            <h1 className="text-2xl font-bold">
-              {fullName}
-            </h1>
+            <h1 className="text-2xl font-bold">{fullName}</h1>
 
-            {profile.role && (
-              <p className="mt-1 text-sm text-gray-500">
-                {profile.role}
-              </p>
-            )}
+            {profile.role && <p className="mt-1 text-sm text-gray-500">{profile.role}</p>}
           </div>
-
 
           {/* Bio */}
 
-          {profile.bio && (
-            <p className="mt-4 leading-relaxed break-words whitespace-pre-wrap">
-              {profile.bio}
-            </p>
-          )}
-
+          {profile.bio && <p className="mt-4 leading-relaxed break-words whitespace-pre-wrap">{profile.bio}</p>}
 
           {/* Location */}
 
@@ -657,67 +575,33 @@ function ProfilePage() {
             </div>
           )}
 
-
           {/* Followers / Following */}
 
           <div className="mt-5 flex gap-6">
-
-            <button
-              onClick={() =>
-                navigate(`/profile/${id}/followers`)
-              }
-              className="text-left"
-            >
-              <span className="font-bold">
-                {followersCount}
-              </span>{' '}
-              <span className="text-gray-500">
-                Followers
-              </span>
+            <button onClick={() => navigate(`/profile/${id}/followers`)} className="text-left">
+              <span className="font-bold">{followersCount}</span> <span className="text-gray-500">Followers</span>
             </button>
 
-
-            <button
-              onClick={() =>
-                navigate(`/profile/${id}/following`)
-              }
-              className="text-left"
-            >
-              <span className="font-bold">
-                {followingCount}
-              </span>{' '}
-              <span className="text-gray-500">
-                Following
-              </span>
+            <button onClick={() => navigate(`/profile/${id}/following`)} className="text-left">
+              <span className="font-bold">{followingCount}</span> <span className="text-gray-500">Following</span>
             </button>
-
           </div>
-
         </div>
-
       </div>
-
 
       {/* =========================================
           POSTS
           ========================================= */}
 
       <div>
-
         <div className="border-b border-gray-200 px-4 py-4 dark:border-gray-800">
-          <h2 className="text-lg font-bold">
-            Posts
-          </h2>
+          <h2 className="text-lg font-bold">Posts</h2>
         </div>
-
 
         {loadingPosts && posts.length === 0 ? (
           <>
             {[1, 2].map((item) => (
-              <div
-                key={item}
-                className="animate-pulse border-b border-gray-200 px-4 py-4 dark:border-gray-800"
-              >
+              <div key={item} className="animate-pulse border-b border-gray-200 px-4 py-4 dark:border-gray-800">
                 <div className="mb-3 flex items-center gap-3">
                   <div className="h-10 w-10 rounded-full bg-gray-200 dark:bg-neutral-800" />
 
@@ -736,21 +620,14 @@ function ProfilePage() {
           </>
         ) : posts.length === 0 ? (
           <div className="px-4 py-16 text-center text-gray-500">
-
-            <p className="text-lg font-medium">
-              No posts yet
-            </p>
+            <p className="text-lg font-medium">No posts yet</p>
 
             <p className="mt-1 text-sm">
-              {isOwnProfile
-                ? 'Your posts will appear here.'
-                : 'This user has not posted anything yet.'}
+              {isOwnProfile ? 'Your posts will appear here.' : 'This user has not posted anything yet.'}
             </p>
-
           </div>
         ) : (
           <div className="min-w-0">
-
             {posts.map((post) => (
               <PostCard
                 key={post._id}
@@ -760,12 +637,9 @@ function ProfilePage() {
                 onPostDeleted={handlePostDeleted}
               />
             ))}
-
           </div>
         )}
-
       </div>
-
 
       {/* =========================================
           PROFILE PICTURE VIEWER
@@ -785,10 +659,8 @@ function ProfilePage() {
             : []
         }
       />
-
     </div>
   );
 }
-
 
 export default ProfilePage;

@@ -22,11 +22,20 @@ import SavedPostsPage from '../pages/SavedPostsPage';
 import EditPostPage from '../pages/EditPostPage';
 import EditProfilePage from '../pages/EditProfilePage';
 import FollowersFollowingPage from '../pages/FollowersFollowingPage';
+import AdminLoginPage from "../pages/AdminLoginPage";
+import ReportsDashboardPage from "../pages/ReportsDashboardPage";
 
 function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
+       <Route path="/admin/login" element={<AdminLoginPage />} />
+
+<Route
+  path="/admin/reports"
+  element={<ReportsDashboardPage />}
+/>
+
         <Route
           path="/"
           element={

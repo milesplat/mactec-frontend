@@ -1,37 +1,23 @@
-import {
-  Home,
-  Search,
-  PlusCircle,
-  MessageCircle,
-  User,
-} from 'lucide-react';
+import { Home, Search, PlusCircle, MessageCircle, User } from 'lucide-react';
 
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 import usePostComposerStore from '../store/usePostComposerStore';
-import useMessageStore from "../store/useMessageStore";
+import useMessageStore from '../store/useMessageStore';
 import useAuthStore from '../store/useAuthStore';
 
 function MobileBottomNav() {
   const navigate = useNavigate();
   const location = useLocation();
-  const unreadMessageCount = useMessageStore(
-  (state) => state.unreadCount
-);
+  const unreadMessageCount = useMessageStore((state) => state.unreadCount);
 
   const user = useAuthStore((state) => state.user);
 
-  const openComposer = usePostComposerStore(
-    (state) => state.openComposer
-  );
+  const openComposer = usePostComposerStore((state) => state.openComposer);
 
   const navClass = ({ isActive }) =>
-    `flex flex-col items-center justify-center ${
-      isActive
-        ? 'text-red-600'
-        : 'text-gray-500 dark:text-gray-300'
-    }`;
+    `flex flex-col items-center justify-center ${isActive ? 'text-red-600' : 'text-gray-500 dark:text-gray-300'}`;
 
   const handleCreatePost = () => {
     if (!user) {
@@ -73,11 +59,7 @@ function MobileBottomNav() {
         <Search size={22} />
       </NavLink>
 
-      <button
-        type="button"
-        onClick={handleCreatePost}
-        className="text-red-600"
-      >
+      <button type="button" onClick={handleCreatePost} className="text-red-600">
         <PlusCircle size={28} />
       </button>
 
@@ -89,16 +71,14 @@ function MobileBottomNav() {
         })}
       >
         <div className="relative">
-  <MessageCircle size={24} />
+          <MessageCircle size={24} />
 
-  {unreadMessageCount > 0 && (
-    <span className="absolute -right-3 -top-2 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold text-white">
-      {unreadMessageCount > 99
-        ? "99+"
-        : unreadMessageCount}
-    </span>
-  )}
-</div>
+          {unreadMessageCount > 0 && (
+            <span className="absolute -top-2 -right-3 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold text-white">
+              {unreadMessageCount > 99 ? '99+' : unreadMessageCount}
+            </span>
+          )}
+        </div>
       </button>
 
       <button

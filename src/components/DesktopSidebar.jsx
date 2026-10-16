@@ -4,7 +4,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 import useNotificationStore from '../store/useNotificationStore';
-import useMessageStore from "../store/useMessageStore";
+import useMessageStore from '../store/useMessageStore';
 import useAuthStore from '../store/useAuthStore';
 import Avatar from '../components/Avatar';
 
@@ -17,9 +17,7 @@ function DesktopSidebar() {
 
   const unreadCount = useNotificationStore((state) => state.unreadCount);
   const clearUnreadCount = useNotificationStore((state) => state.clearUnreadCount);
-  const unreadMessageCount = useMessageStore(
-  (state) => state.unreadCount
-);
+  const unreadMessageCount = useMessageStore((state) => state.unreadCount);
 
   const linkClass = ({ isActive }) =>
     `flex items-center gap-5 px-4 py-3 rounded-md transition
@@ -101,27 +99,23 @@ function DesktopSidebar() {
         </button>
 
         <button
-  type="button"
-  onClick={handleMessages}
-  className={linkClass({
-    isActive:
-      location.pathname.startsWith("/messages"),
-  })}
->
-  <div className="relative">
-    <MessageCircle size={28} />
+          type="button"
+          onClick={handleMessages}
+          className={linkClass({
+            isActive: location.pathname.startsWith('/messages'),
+          })}
+        >
+          <div className="relative">
+            <MessageCircle size={28} />
 
-    {unreadMessageCount > 0 && (
-      <span className="absolute -right-3 -top-2 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
-        {unreadMessageCount > 99
-          ? "99+"
-          : unreadMessageCount}
-      </span>
-    )}
-  </div>
-
-  Messages
-</button>
+            {unreadMessageCount > 0 && (
+              <span className="absolute -top-2 -right-3 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+                {unreadMessageCount > 99 ? '99+' : unreadMessageCount}
+              </span>
+            )}
+          </div>
+          Messages
+        </button>
 
         <NavLink
           to="/notifications"

@@ -291,10 +291,7 @@ function Feed() {
     /*
      * Save selected feed location.
      */
-    localStorage.setItem(
-      'homeFeedLocation',
-      JSON.stringify(newLocation)
-    );
+    localStorage.setItem('homeFeedLocation', JSON.stringify(newLocation));
 
     setShowLocationPicker(false);
   };
@@ -306,19 +303,16 @@ function Feed() {
    */
 
   const handlePostUploadStateChange = (state) => {
-  setPostUpload((current) => ({
-    ...current,
-    ...state,
-  }));
-};
+    setPostUpload((current) => ({
+      ...current,
+      ...state,
+    }));
+  };
 
   const handlePostCreated = (newPost) => {
-    const matchesCountry =
-      newPost.location?.countryCode === feedLocation?.countryCode;
+    const matchesCountry = newPost.location?.countryCode === feedLocation?.countryCode;
 
-    const matchesState =
-      !feedLocation?.stateCode ||
-      newPost.location?.stateCode === feedLocation.stateCode;
+    const matchesState = !feedLocation?.stateCode || newPost.location?.stateCode === feedLocation.stateCode;
 
     if (matchesCountry && matchesState) {
       setPosts((currentPosts) => {
@@ -339,9 +333,7 @@ function Feed() {
 
   const handlePostDeleted = (postId) => {
     setPosts((currentPosts) => {
-      const updatedPosts = currentPosts.filter(
-        (post) => post._id !== postId
-      );
+      const updatedPosts = currentPosts.filter((post) => post._id !== postId);
 
       savePostsToCache(feedLocation, updatedPosts);
 
@@ -359,10 +351,7 @@ function Feed() {
     return (
       <>
         {[1, 2, 3].map((item) => (
-          <div
-            key={item}
-            className="animate-pulse border-b border-gray-200 px-4 py-4 dark:border-gray-800"
-          >
+          <div key={item} className="animate-pulse border-b border-gray-200 px-4 py-4 dark:border-gray-800">
             <div className="mb-3 flex items-center gap-3">
               <div className="h-10 w-10 rounded-full bg-gray-200 dark:bg-neutral-800" />
 
@@ -396,9 +385,7 @@ function Feed() {
           <div className="flex items-center gap-2">
             <span>📍</span>
 
-            <span className="font-medium">
-              {feedLocation?.name || 'Select location'}
-            </span>
+            <span className="font-medium">{feedLocation?.name || 'Select location'}</span>
           </div>
 
           <span className="mb-2 text-gray-400">⌄</span>
@@ -410,58 +397,47 @@ function Feed() {
       ===================================== */}
 
       <div className="hidden md:block">
-        <PostComposer
-          onOpenComposer={openComposer}
-          onFilesSelected={openWithMedia}
-        />
+        <PostComposer onOpenComposer={openComposer} onFilesSelected={openWithMedia} />
       </div>
 
       {/* =====================================
           CREATE POST MODAL
       ===================================== */}
 
-      <CreatePostModal onPostCreated={handlePostCreated}  onUploadStateChange={handlePostUploadStateChange}/>
+      <CreatePostModal onPostCreated={handlePostCreated} onUploadStateChange={handlePostUploadStateChange} />
 
       {postUpload.active && (
-  <div className="border-b border-gray-200 px-4 py-3 dark:border-gray-800">
-    <div className="mb-1 flex items-center justify-between text-xs">
-      <span className="font-medium text-gray-600 dark:text-gray-300">
-        {postUpload.label || 'Uploading media...'}
-      </span>
+        <div className="border-b border-gray-200 px-4 py-3 dark:border-gray-800">
+          <div className="mb-1 flex items-center justify-between text-xs">
+            <span className="font-medium text-gray-600 dark:text-gray-300">
+              {postUpload.label || 'Uploading media...'}
+            </span>
 
-      <span className="font-semibold text-gray-700 dark:text-gray-200">
-        {postUpload.progress}%
-      </span>
-    </div>
+            <span className="font-semibold text-gray-700 dark:text-gray-200">{postUpload.progress}%</span>
+          </div>
 
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800">
-      <div
-        className={`h-full transition-all duration-200 ${
-          postUpload.status === 'failed'
-            ? 'bg-red-600'
-            : 'bg-red-600'
-        }`}
-        style={{
-          width: `${postUpload.progress}%`,
-        }}
-      />
-    </div>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800">
+            <div
+              className={`h-full transition-all duration-200 ${
+                postUpload.status === 'failed' ? 'bg-red-600' : 'bg-red-600'
+              }`}
+              style={{
+                width: `${postUpload.progress}%`,
+              }}
+            />
+          </div>
 
-    {postUpload.status === 'failed' && (
-      <p className="mt-2 text-xs text-red-600">
-        {postUpload.error || 'Failed to create post.'}
-      </p>
-    )}
-  </div>
-)}
+          {postUpload.status === 'failed' && (
+            <p className="mt-2 text-xs text-red-600">{postUpload.error || 'Failed to create post.'}</p>
+          )}
+        </div>
+      )}
 
       {/* =====================================
           FEED POSTS
       ===================================== */}
 
-      {feedLocation && loadingPosts && posts.length === 0 && (
-        <FeedSkeleton />
-      )}
+      {feedLocation && loadingPosts && posts.length === 0 && <FeedSkeleton />}
 
       {feedLocation &&
         posts.map((post) => (

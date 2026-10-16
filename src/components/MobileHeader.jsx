@@ -8,9 +8,7 @@ function MobileHeader() {
 
   const unreadCount = useNotificationStore((state) => state.unreadCount);
 
-  const clearUnreadCount = useNotificationStore(
-    (state) => state.clearUnreadCount
-  );
+  const clearUnreadCount = useNotificationStore((state) => state.clearUnreadCount);
 
   const isNotificationsPage = location.pathname === '/notifications';
 
@@ -19,9 +17,7 @@ function MobileHeader() {
       {isNotificationsPage ? (
         <>
           {/* NOTIFICATIONS TITLE */}
-          <div className="absolute ml-16 -translate-x-1/2 text-xl font-bold">
-            Notifications
-          </div>
+          <div className="absolute ml-16 -translate-x-1/2 text-xl font-bold">Notifications</div>
 
           {/* SETTINGS */}
           <button className="ml-auto text-gray-600 dark:text-gray-300">
