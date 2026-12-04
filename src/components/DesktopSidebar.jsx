@@ -71,12 +71,13 @@ function DesktopSidebar() {
   };
 
   return (
-    <aside className="min-h-screen border-gray-200 bg-white p-4 text-black dark:border-gray-800 dark:bg-black dark:text-white">
+    <aside className="flex h-screen flex-col overflow-y-auto border-gray-200 bg-white p-4 text-black 
+         dark:border-gray-800 dark:bg-black dark:text-white">
       {/* Logo */}
       <h1 className="mb-8 text-2xl font-bold text-red-600">Mactec</h1>
 
       {/* Navigation */}
-      <nav className="flex flex-col gap-6 px-10 text-[20px] font-bold">
+       <nav className="flex flex-col gap-3 px-2 text-[18px] font-bold">
         <NavLink to="/" className={linkClass}>
           <Home size={28} />
           Home

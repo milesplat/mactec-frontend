@@ -111,7 +111,8 @@ function MainLayout({ children }) {
     <div className="flex min-h-screen bg-white text-black dark:bg-black dark:text-white">
 
       {/* LEFT SIDEBAR */}
-      <div className="dark:bg-dark sticky top-0 hidden h-screen w-105 border-r border-gray-300 bg-white text-gray-600 md:block dark:border-gray-800 dark:text-white">
+      <div className="dark:bg-dark sticky top-0 hidden h-screen w-62 border-r border-gray-300 bg-white 
+         text-gray-600 md:block dark:border-gray-800 dark:text-white">
         <DesktopSidebar />
       </div>
 
@@ -142,7 +143,7 @@ function MainLayout({ children }) {
       </div>
 
       {location.pathname !== '/messages' && (
-        <div className="sticky top-0 hidden h-screen w-140 border-l border-gray-300 p-4 xl:block dark:border-gray-800">
+        <div className="sticky top-0 hidden h-screen w-90 border-l border-gray-300 p-4 xl:block dark:border-gray-800">
           <RightSidebar />
         </div>
       )}
