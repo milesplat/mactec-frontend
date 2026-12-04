@@ -177,32 +177,32 @@ function PostPage() {
      * -----------------------------------------
      */
 
-    const fetchPost = async () => {
-      try {
-        const res = await axios.get(`http://localhost:5000/api/posts/${id}`, {
-          withCredentials: true,
-        });
-
-        const freshPost = res.data.post;
-
-        setPost(freshPost);
-
-        savePostToCache(id, freshPost);
-      } catch (error) {
-        console.error(error);
-
-        /*
-         * Only show an error when there
-         * was no cached post to display.
-         */
-
-        if (!cachedPost) {
-          toast.error(error?.response?.data?.message || 'Failed to load post');
-        }
-      } finally {
-        setLoading(false);
+    
+const fetchPost = async () => {
+  try {
+    const res = await axios.get(
+      `${import.meta.env.VITE_API_URL || "http://localhost:5000/api"}/posts/${id}`,
+      {
+        withCredentials: true,
       }
-    };
+    );
+
+    const freshPost = res.data.post;
+
+    setPost(freshPost);
+
+    savePostToCache(id, freshPost);
+  } catch (error) {
+    console.error(error);
+
+    if (!cachedPost) {
+      toast.error(error?.response?.data?.message || 'Failed to load post');
+    }
+  } finally {
+    setLoading(false);
+  }
+};
+
 
     /*
      * -----------------------------------------
@@ -212,7 +212,9 @@ function PostPage() {
 
     const fetchComments = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/comments/${id}`);
+        const res = await axios.get(
+  `${import.meta.env.VITE_API_URL || "http://localhost:5000/api"}/comments/${id}`
+);
 
         const freshComments = res.data.comments || [];
 
