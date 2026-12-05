@@ -4,9 +4,9 @@ import PostComposer from './PostComposer';
 import PostCard from './PostCard';
 import api from '../../lib/axios';
 import Card from '../../components/ui/Card';
-import CreatePostModal from './CreatePostModal';
 import usePostComposerStore from '../../store/usePostComposerStore';
 import useAuthStore from '../../store/useAuthStore';
+import useFeedPostStore from '../../store/useFeedPostStore';
 import LocationPickerModal from '../../components/LocationPickerModal';
 
 function Feed() {
@@ -20,13 +20,39 @@ function Feed() {
   const [feedLocation, setFeedLocation] = useState(null);
   const [showLocationPicker, setShowLocationPicker] = useState(false);
   const [loadingPosts, setLoadingPosts] = useState(false);
-  const [postUpload, setPostUpload] = useState({
-    active: false,
-    progress: 0,
-    status: 'uploading',
-    label: '',
-    error: '',
-  });
+
+const createdPost = useFeedPostStore(
+  (state) => state.createdPost
+);
+
+const clearCreatedPost = useFeedPostStore(
+  (state) => state.clearCreatedPost
+);
+
+const postUpload = useFeedPostStore(
+  (state) => state.postUpload
+);
+
+useEffect(() => {
+  if (!createdPost) return;
+
+  const matchesCountry =
+    createdPost.location?.countryCode === feedLocation?.countryCode;
+
+  const matchesState =
+    !feedLocation?.stateCode ||
+    createdPost.location?.stateCode === feedLocation.stateCode;
+
+  if (matchesCountry && matchesState) {
+    setPosts((currentPosts) => {
+      const updatedPosts = [createdPost, ...currentPosts];
+      savePostsToCache(feedLocation, updatedPosts);
+      return updatedPosts;
+    });
+  }
+
+  clearCreatedPost();
+}, [createdPost, feedLocation, clearCreatedPost]);
 
   /*
    * -----------------------------------------
@@ -296,34 +322,6 @@ function Feed() {
     setShowLocationPicker(false);
   };
 
-  /*
-   * -----------------------------------------
-   * POST CREATED
-   * -----------------------------------------
-   */
-
-  const handlePostUploadStateChange = (state) => {
-    setPostUpload((current) => ({
-      ...current,
-      ...state,
-    }));
-  };
-
-  const handlePostCreated = (newPost) => {
-    const matchesCountry = newPost.location?.countryCode === feedLocation?.countryCode;
-
-    const matchesState = !feedLocation?.stateCode || newPost.location?.stateCode === feedLocation.stateCode;
-
-    if (matchesCountry && matchesState) {
-      setPosts((currentPosts) => {
-        const updatedPosts = [newPost, ...currentPosts];
-
-        savePostsToCache(feedLocation, updatedPosts);
-
-        return updatedPosts;
-      });
-    }
-  };
 
   /*
    * -----------------------------------------
@@ -399,12 +397,6 @@ function Feed() {
       <div className="hidden md:block">
         <PostComposer onOpenComposer={openComposer} onFilesSelected={openWithMedia} />
       </div>
-
-      {/* =====================================
-          CREATE POST MODAL
-      ===================================== */}
-
-      <CreatePostModal onPostCreated={handlePostCreated} onUploadStateChange={handlePostUploadStateChange} />
 
       {postUpload.active && (
         <div className="border-b border-gray-200 px-4 py-3 dark:border-gray-800">

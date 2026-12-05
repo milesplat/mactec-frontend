@@ -8,6 +8,8 @@ import useNotificationStore from '../store/useNotificationStore';
 import useMessageStore from '../store/useMessageStore';
 import { useEffect } from 'react';
 import useAuthStore from '../store/useAuthStore';
+import CreatePostModal from '../features/posts/CreatePostModal';
+import useFeedPostStore from '../store/useFeedPostStore';
 
 function MainLayout({ children }) {
   const location = useLocation();
@@ -18,6 +20,14 @@ function MainLayout({ children }) {
   const setUnreadMessageCount = useMessageStore(
     (state) => state.setUnreadCount
   );
+
+  const setCreatedPost = useFeedPostStore(
+  (state) => state.setCreatedPost
+);
+
+const setPostUpload = useFeedPostStore(
+  (state) => state.setPostUpload
+);
 
   
 
@@ -157,6 +167,12 @@ function MainLayout({ children }) {
       <>
         {!shouldHideMobileNav && !hasOpenChat && <MobileBottomNav />}
       </>
+
+            {/* GLOBAL CREATE POST MODAL */}
+      <CreatePostModal
+        onPostCreated={setCreatedPost}
+        onUploadStateChange={setPostUpload}
+      />
     </div>
   );
 }

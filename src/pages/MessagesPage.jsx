@@ -1097,7 +1097,7 @@ const handleRetryMedia = async (messageId) => {
   };
 
   return (
-    <div className="flex h-screen min-h-0 bg-white text-black dark:bg-black dark:text-white">
+    <div className="flex h-[100dvh] min-h-0 overflow-hidden bg-white text-black dark:bg-black dark:text-white">
       <ConversationList
         conversations={conversations}
         selectedConversation={selectedConversation}

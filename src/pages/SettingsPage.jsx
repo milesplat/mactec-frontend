@@ -52,11 +52,11 @@ function SettingsPage() {
 
       {/* Account Section */}
 
-      <div className="rounded-xl shadow mb-6">
+       <div className="mb-6">
 
         <Button
           onClick={() => navigate("/account-settings")}
-          className="w-full text-left p-4 hover:bg-gray-50"
+          className="w-full text-left p-4 bg-red-600 hover:bg-red-700"
         >
           Account Settings
         </ Button>
@@ -65,11 +65,11 @@ function SettingsPage() {
 
       {/* Saved Posts */}
 
-      <div className="rounded-xl shadow mb-6">
+      <div className="mb-6">
 
         <Button
           onClick={() => navigate("/saved-posts")}
-          className="w-full text-left p-4 hover:bg-gray-50"
+          className="w-full text-left p-4 bg-red-600 hover:bg-red-700"
         >
           Saved Posts
         </Button>

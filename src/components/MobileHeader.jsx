@@ -20,7 +20,11 @@ function MobileHeader() {
           <div className="absolute ml-16 -translate-x-1/2 text-xl font-bold">Notifications</div>
 
           {/* SETTINGS */}
-          <button className="ml-auto text-gray-600 dark:text-gray-300">
+          <button
+            type="button"
+            onClick={() => navigate('/settings')}
+            className="ml-auto text-gray-600 dark:text-gray-300"
+          >
             <Settings size={20} />
           </button>
         </>
@@ -48,7 +52,7 @@ function MobileHeader() {
               )}
             </button>
 
-            <button>
+            <button type="button" onClick={() => navigate('/settings')}>
               <Settings size={20} />
             </button>
           </div>
